@@ -5,14 +5,14 @@ test.describe('test show page', () => {
     page,
   }) => {
     await page.goto('/show/1396');
-    await expect(page).toHaveTitle("Track'em All");
     await expect(page.getByRole('navigation')).toBeVisible();
     await expect(page.getByRole('main')).toBeVisible();
 
-    // Show Details
+    // Show Details (wait for content before title — lazy chunk + Helmet)
     await expect(
       page.getByRole('heading', { name: /breaking bad/i })
     ).toBeVisible();
+    await expect(page).toHaveTitle(/Breaking Bad \| Track'em All/);
     await expect(
       page.getByRole('img', { name: /breaking bad backdrop/i })
     ).toBeVisible();

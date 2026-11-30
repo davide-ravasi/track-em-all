@@ -5,14 +5,14 @@ test.describe('test person page', () => {
     page,
   }) => {
     await page.goto('/person/123');
-    await expect(page).toHaveTitle("Track'em All");
     await expect(page.getByRole('navigation')).toBeVisible();
     await expect(page.getByRole('main')).toBeVisible();
 
-    // Person Details
+    // Person Details (wait for content before title — lazy chunk + Helmet)
     await expect(
       page.getByRole('heading', { name: /biography/i })
     ).toBeVisible();
+    await expect(page).toHaveTitle(/Track'em All/);
 
     // Photos
     const photosSection = page.getByTestId('section-photos');

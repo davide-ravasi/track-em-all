@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('favorite page', () => {
   test('should redirect to login page when not logged in', async ({ page }) => {
     await page.goto('/favorites');
-    await expect(page).toHaveTitle("Track'em All");
+    await expect(page).toHaveTitle(/Track'em All/);
     await expect(page).toHaveURL('/login');
   });
 
@@ -32,7 +32,7 @@ test.describe('favorite page', () => {
     });
 
     await page.goto('/favorites');
-    await expect(page).toHaveTitle("Track'em All");
+    await expect(page).toHaveTitle(/Track'em All/);
     await expect(
       page.getByRole('heading', { name: 'Your Favorite Shows' })
     ).toBeVisible();
@@ -84,7 +84,7 @@ test.describe('favorite page', () => {
     });
 
     await page.goto('/favorites');
-    await expect(page).toHaveTitle("Track'em All");
+    await expect(page).toHaveTitle(/Track'em All/);
     await expect(
       page.getByRole('heading', { name: 'Your Favorite Shows' })
     ).toBeVisible();

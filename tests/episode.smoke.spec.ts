@@ -24,13 +24,13 @@ test.describe('episode page', () => {
     });
     await expect(link).toBeVisible();
     await link.click();
-    await expect(page).toHaveTitle("Track'em All");
     await expect(page.getByRole('navigation')).toBeVisible();
     await expect(page.getByRole('main')).toBeVisible();
     await expect(page.getByRole('contentinfo')).toBeVisible();
 
-    // Episode Details
+    // Episode Details (wait for content before title — lazy chunk + Helmet)
     await expect(page.getByRole('heading', { name: /pilot/i })).toBeVisible();
+    await expect(page).toHaveTitle(/Pilot \| Track'em All/);
     await expect(
       page.getByRole('img', {
         name: /pilot still/i,
