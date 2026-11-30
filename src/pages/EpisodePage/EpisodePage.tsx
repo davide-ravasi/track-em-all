@@ -133,7 +133,7 @@ export default function EpisodePage() {
                 ...(season_number != null && { seasonNumber: season_number }),
                 partOfSeries: {
                   '@type': 'TVSeries',
-                  name: episodeData?.name,
+                  // Series name is not on the episode payload — url only (avoid episode title as series name)
                   ...(showId && { url: `${websiteBase}/show/${showId}` }),
                 },
               },
@@ -145,7 +145,9 @@ export default function EpisodePage() {
         <div className='page__content-wrapper'>
           {(episodeError || castError || imagesError) && (
             <div className='loading-error' role='alert'>
-              {castError?.message ?? imagesError?.message}
+              {episodeError?.message ??
+                castError?.message ??
+                imagesError?.message}
             </div>
           )}
           {(isLoadingEpisode || isLoadingCast || isLoadingImages) && (
