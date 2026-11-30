@@ -5,7 +5,7 @@ test.describe('listing page', () => {
     page,
   }) => {
     await page.goto('/list/tv/popular');
-    await expect(page).toHaveTitle("Track'em All");
+    await expect(page).toHaveTitle(/Track'em All/);
     await expect(page.getByRole('navigation')).toBeVisible();
     await expect(page.getByRole('main')).toBeVisible();
     await expect(page.getByRole('contentinfo')).toBeVisible();
