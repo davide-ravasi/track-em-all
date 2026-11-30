@@ -73,7 +73,7 @@ function App() {
                   </PrivateRoute>
                   {/* <Route path="/favorites" exact component={FavoritesPage} /> */}
                   <Route path='/show/:id' exact component={ShowPage} />
-                  <Route path='/episode/:id' exact component={EpisodePage} />
+                  <Route path='/show/:showId/season/:season_number/episode/:episode_number' exact component={EpisodePage} />
                   <Route path='/person/:id' exact component={PersonPage} />
                 </Switch>
               </Suspense>

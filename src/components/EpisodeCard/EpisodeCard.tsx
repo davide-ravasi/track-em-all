@@ -33,17 +33,7 @@ export default function EpisodeCard(props: EpisodeCardProps) {
         <Link
           title={`View details for ${name} Season ${season_number} Episode ${episode_number}`}
           to={{
-            pathname: `/episode/${id}`,
-            state: {
-              season_number,
-              episode_number,
-              overview,
-              air_date,
-              still_path,
-              name,
-              showId: props.showId,
-              showName: showName,
-            },
+            pathname: `/show/${props.showId}/season/${season_number}/episode/${episode_number}`,
           }}
         >
           <img
