@@ -1,6 +1,6 @@
-import { useLocation, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { getUrlImages, padNumber } from '../../utils';
-import { EpisodeProps, Actor } from '../../typescript/types';
+import { Actor } from '../../typescript/types';
 import Loader from '../../components/Loader/Loader';
 import './EpisodePage.scss';
 import PersonCard from '../../components/PersonCard/PersonCard';
@@ -19,8 +19,6 @@ export default function EpisodePage() {
     import.meta.env.VITE_API_KEY
   }`;
 
-  console.log("episodeUrl", episodeUrl);
-
   const castUrl = `${
     import.meta.env.VITE_BASE_TVSHOW_URL
   }${showId}/season/${season_number}/episode/${episode_number}/credits?api_key=${
@@ -31,9 +29,6 @@ export default function EpisodePage() {
   }${showId}/season/${season_number}/episode/${episode_number}/images?api_key=${
     import.meta.env.VITE_API_KEY
   }`;
-
-  console.log("castUrl", castUrl);
-  console.log("imagesUrl", imagesUrl);
 
   const {
     data: episodeData,
@@ -48,10 +43,6 @@ export default function EpisodePage() {
     },
   });
 
-  console.log("episodeData", episodeData);
-  console.log("episodeError", episodeError);
-  console.log("isLoadingEpisode", isLoadingEpisode);
-
   const {
     data: castData,
     error: castError,
@@ -65,10 +56,6 @@ export default function EpisodePage() {
     },
   });
 
-  console.log("castData", castData);
-  console.log("castError", castError);
-  console.log("isLoadingCast", isLoadingCast);
-
   const {
     data: imagesData,
     error: imagesError,
@@ -81,10 +68,6 @@ export default function EpisodePage() {
       return res.json();
     },
   });
-
-  console.log("imagesData", imagesData);
-  console.log("imagesError", imagesError);
-  console.log("isLoadingImages", isLoadingImages);
 
   const websiteBase = (
     import.meta.env.VITE_WEBSITE_BASE_URL || 'https://trackem-all.netlify.app'
