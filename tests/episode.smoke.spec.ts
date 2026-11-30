@@ -4,26 +4,9 @@ test.describe('episode page', () => {
   test('should show the episode page and its main components', async ({
     page,
   }) => {
-    await page.goto('/show/1396');
-    const button = page.getByRole('button', { name: /show all the episodes/i });
-    await expect(button).toBeVisible();
-
-    await button.click();
-    await expect(page.getByTestId('seasons-list')).toBeVisible();
-
-    const firstSeason = page.getByTestId('season-1');
-
-    // go to the first episode of the first season
-    const firstSeasonEpisodes = firstSeason.getByRole('article');
-    await expect(firstSeasonEpisodes).toHaveCount(7);
-
-    const firstEpisode = firstSeasonEpisodes.first();
-    await expect(firstEpisode).toBeVisible();
-    const link = firstEpisode.getByRole('link', {
-      name: /pilot season 1 episode 1 episode poster/i,
-    });
-    await expect(link).toBeVisible();
-    await link.click();
+    // Cold load: identity comes from the URL (show / season / episode)
+    await page.goto('/show/1396/season/1/episode/1');
+    await expect(page).toHaveURL(/\/show\/1396\/season\/1\/episode\/1/);
     await expect(page.getByRole('navigation')).toBeVisible();
     await expect(page.getByRole('main')).toBeVisible();
     await expect(page.getByRole('contentinfo')).toBeVisible();

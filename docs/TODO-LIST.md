@@ -2,7 +2,7 @@
 
 This document tracks all pending tasks and improvements for the Track'em All application.
 
-**Last Updated:** 2026-09-28
+**Last Updated:** 2026-11-30
 
 **How to organize:** See **[TODO-ORGANIZATION.md](./TODO-ORGANIZATION.md)** for suggested phases, quick wins, batching by theme, and “what’s next” ideas.
 
@@ -10,7 +10,20 @@ This document tracks all pending tasks and improvements for the Track'em All app
 
 ## 🔄 In Progress
 
-*(vuoto)*
+**Episode deep-link by URL** (`feat/fetch-episode-data-by-url-route`, 30/11) — core fatto; polish + PR follow-up sotto.
+
+- [x] Route `/show/:showId/season/:season_number/episode/:episode_number` (niente più `/episode/:id` + `location.state`)
+- [x] `useQuery` episode content / cast / images da TMDB con params URL
+- [x] `EpisodeCard` Link → nuovo pathname (senza `state`)
+- [x] Helmet canonical/OG su nuova URL; rimossi `console.log`
+- [x] Loading include `isLoadingEpisode`; error flag include `episodeError`
+- [x] **Prox (stesso branch / PR):**
+  1. JSON-LD `partOfSeries` — omesso `name` (era titolo episodio); resta solo `url` dello show
+  2. Alert errori: `episodeError?.message ?? castError ?? imagesError`
+  3. Smoke `tests/episode.smoke.spec.ts` — cold load diretto `/show/1396/season/1/episode/1`
+- [ ] Poi: PR + merge · aggiornare sitemap se serve path episode di esempio
+
+*(Altri prox foundation: FA/toastify shell · Devtools solo DEV · SSR later · UI design = later.)*
 
 ---
 
@@ -33,16 +46,16 @@ Use this order if you want a single sequence. Details are in [TODO-ORGANIZATION.
 | **1**    | **Security**                 | ~~HTTP hardening, server env, JWT expiry~~ ✓ ([archive](./TODO-LIST-ARCHIVE.md)). **Next:** favorites hardening → response minimization → logging / `npm audit`. | |
 | **2**    | **Firebase**                 | Done (removed). Follow-ups: see **Security → Cleanup** and [archive](./TODO-LIST-ARCHIVE.md). | —                                                                                                                  |
 | **3**    | **DevEx / CI**               | Core tooling + CI unified (see [archive](./TODO-LIST-ARCHIVE.md)). Optional: `prettier --check` in CI, lint-staged. | Build on Netlify.                                                                                                  |
-| **4**    | **Testing**                  | More Playwright smoke tests (Show, Person, Favorites, etc.)            | You already have homepage; extend coverage before adding features.                                                 |
-| **5**    | **Performance**              | Bundle visualizer → code splitting / lazy routes                       | Understand size first, then optimize; supports faster loads.                                                       |
+| **4**    | **Testing**                  | Smoke ok su più pagine. Episode smoke cold-link ✓ (stesso branch). | Playwright bumped **1.65** (#134) per Ubuntu 26.04. |
+| **5**    | **Performance**              | ~~Visualizer~~ ✓ · ~~route lazy~~ ✓ (23/11). **Next:** tagliare peso shell (FA / toastify) se serve. | Entry ~390 kB + chunk per pagina. |
 | **6**    | **PWA polish**               | Maskable icons, optional update/offline/install prompts                | Improves install experience; not blocking.                                                                         |
-| **7**    | **SEO**                      | ~~Meta + Open Graph home~~ ✓ (2026-09-28). **Next:** description ≤160 · asset 1200×630 · dynamic meta (Helmet) | Good for discovery; can batch in one pass.                                                                         |
+| **7**    | **SEO**                      | ~~Helmet + JSON-LD~~ ✓ · ~~robots/sitemap~~ ✓ · ~~Episode deep-link fetch~~ ✓ core+polish (30/11). **Prox:** PR + merge · sitemap path. **Later:** SSR/prerender. | |
 | **8**    | **Routing / deps**           | React Router v6 evaluation, then dependency upgrades                   | Plan as a dedicated change; do after security and testing.                                                         |
-| **9**    | **Polish / later**           | Reusable loader/error, headless kit audit, form CSS, README            | When foundation is solid; improves maintainability.                                                                |
+| **9**    | **Polish / later**           | Reusable loader/error, headless kit, form CSS, README · **+ UI design review** (sezione sotto) | When foundation is solid; improves maintainability.                                                                |
 | **—**    | **Cursor Skills**            | Add project **Skills** (`SKILL.md`) for repeatable agent workflows   | Same steps every time (tests, CI, deploy); complements `.cursor/rules`. See **Developer Experience → Cursor Skills**. |
 | **—**    | **Data fetching (parallel)** | ~~Core RQ~~ ✓ · ~~auth `useMutation`~~ ✓ (#128–#130) · ~~Login/Register TS~~ ✓ (#131–#132). Optional: `setSession`. | Remaining items in **Data fetching / API** below.                                                                  |
 
-**Quick wins when you have little time:** one more smoke test, `prettier --check` in CI, or SEO follow-up (description ≤160 / asset OG 1200×630).
+**Quick wins when you have little time:** title ~50–60 char, one more smoke test, or `prettier --check` in CI.
 
 ---
 
@@ -73,9 +86,9 @@ Use this order if you want a single sequence. Details are in [TODO-ORGANIZATION.
 
 ### Meta Tags & Structured Data
 
-- [x] Review and optimize existing meta tags in `index.html` (2026-09-28 — OG + Twitter home **deployed** su `trackem-all.netlify.app`; image placeholder `logo192.png`, non 1200×630)
+- [x] Review and optimize existing meta tags in `index.html` (28/09–05/10 · opengraph.to **53→64→87→89**)
   - [x] Verify title tag is descriptive and unique
-  - [ ] Ensure meta description is compelling and under 160 characters
+  - [x] Ensure meta description is compelling and under 160 characters
   - [x] Add Open Graph tags for social media sharing
     - [x] `og:title`
     - [x] `og:description`
@@ -87,29 +100,42 @@ Use this order if you want a single sequence. Details are in [TODO-ORGANIZATION.
     - [x] `twitter:title`
     - [x] `twitter:description`
     - [x] `twitter:image`
-  - [ ] (Follow-up) Asset OG dedicato 1200×630 · review `twitter:site` / `creator` se account X reale
-- [ ] Add structured data (JSON-LD) for better search visibility
-  - [ ] Organization/Website schema
+  - [x] `og:site_name`, `og:locale`, `link rel="canonical"` (2026-09-30)
+  - [x] Asset OG **1200×630** → `og-image.png` + width/height/alt · Twitter image/alt · deploy · opengraph.to **87** (2026-10-05)
+  - [x] Title ~50–60 char (2026-10-05) — allineato anche `og:title`; opz. allineare `twitter:title`
+  - [ ] Review `twitter:site` se account X reale
+  - [ ] **Ignora** “Missing H1” di opengraph.to su shell SPA — H1 è in React
+  - [ ] (Later) JSON-LD Website (home) · SVG favicon — tips tool
+- [x] JSON-LD per-page via Helmet (26/10) — Show `TVSeries` · Episode `TVEpisode` · Person `Person` (campi schema.org + spread opzionali)
+  - [ ] Organization/Website schema (home)
   - [ ] BreadcrumbList schema (if applicable)
-  - [ ] Article/Content schema for show/episode pages
+  - [ ] **Nota Rich Results / crawler (26/10):** test Google su URL prod → “niente” / shell home. Atteso: HTML iniziale = SPA senza LD; Helmet dopo JS. Validare in **Elements** post-load finché non c’è SSR.
+  - [ ] (Later) **SSR/prerender** — serve per OG share + Rich Results affidabili su show/person/episode
+  - [x] Episode: fetch by URL params (30/11, branch `feat/fetch-episode-data-by-url-route`) — deep link senza `location.state`. Route: `/show/:showId/season/:season_number/episode/:episode_number`. **Apri ancora:** JSON-LD `partOfSeries.name` · `episodeError` in alert · smoke Playwright (vedi In Progress)
 
 ### Content & URLs
 
 - [ ] Review URL structure for SEO friendliness
   - [ ] Ensure URLs are descriptive and readable
   - [ ] Verify proper use of slugs
-- [ ] Add canonical URLs to prevent duplicate content issues
-- [ ] Implement dynamic meta tags for individual pages (shows, episodes, people)
-  - [ ] Use React Helmet or similar library
-  - [ ] Generate unique titles and descriptions per page
-  - [ ] Add page-specific Open Graph images
+- [x] Add canonical URL on homepage (`index.html`, 2026-09-30) — per-route canonical con Helmet più avanti
+- [x] **ShowPage Helmet** (2026-10-05) — `react-helmet-async` + `HelmetProvider` in `App`; title/description/og dinamici; overview truncata ~160; fallback title/image
+  - [x] **Dedupe meta** — `data-rh="true"` su description / og:title|type|image|url|description (12/10). Audit show: 1× ciascuno, valori show.
+  - [x] ShowPage: Twitter Card mirror + `link rel="canonical"` per-show (12/10) — `data-rh` su canonical + twitter rewrite; `twitter:site` resta fisso; URL da `VITE_WEBSITE_BASE_URL`
+  - [x] Helmet su Episode (12/10) — Twitter/canonical + fallback meta SxxExx · name
+  - [x] **Fix Episode canonical/og:url** (storico) → poi **30/11** canonical = `/show/{showId}/season/{n}/episode/{n}` (params reali TMDB)
+  - [x] Helmet su Person — stesso set Show/Episode; bio truncata; og da `profile_path`
+- [x] Dynamic meta tags Show / Episode / Person (Helmet) — chiuso lato client (26/10)
+  - [x] Use React Helmet — *document head*, non Express `helmet` HTTP
+  - [x] Unique titles/descriptions/OG per Show, Episode, Person
+  - [ ] Add page-specific Open Graph images dove manca (oltre backdrop/still/profile)
 
 ### Technical SEO
 
-- [ ] Verify `robots.txt` is properly configured
-- [ ] Create and submit `sitemap.xml`
-  - [ ] Include all important pages
-  - [ ] Set appropriate priority and change frequency
+- [x] Verify `robots.txt` is properly configured (`public/robots.txt`, `2a08210`)
+- [x] Create `sitemap.xml` (`public/sitemap.xml`, `2a08210`) — submit to Search Console when ready
+  - [x] Include important static pages (home / about / login / register / favorites listing entry points as listed in file)
+  - [ ] (Optional) Expand with dynamic show/person URLs if/when crawl strategy needs it
 - [ ] Ensure proper heading hierarchy (H1, H2, H3) on all pages
 - [ ] Add alt text to all images
 - [ ] Optimize page load speed (covered in Performance section)
@@ -170,6 +196,8 @@ Firebase removal is **done** — details in [TODO-LIST-ARCHIVE.md](./TODO-LIST-A
   - [x] Favorites page (`/favorites`) — guest→login + empty + seeded list (#124, 2026-09)
   - [x] Listing page (`/list/...`) — popular + Load more 20→40 (#126, 2026-09-07)
   - [x] Episode page — nav show→Pilot + shell + S01E01/air/overview + cast/photos (#127, 2026-09-07)
+- [ ] **Episode smoke vs nuova route (30/11):** `tests/episode.smoke.spec.ts` — allineare al deep-link `/show/:showId/season/.../episode/...` (non cercare “show all episodes” dopo un goto già sull’episode). Vedi In Progress.
+- [x] Bump `@playwright/test` **1.65** (#134, 23/11) — fix CI Ubuntu 26.04 (`ubuntu-latest`)
 - [ ] Verify Playwright HTML report upload in CI
 - [ ] Improve test reliability and error messages
 - [ ] **Try Playwright CLI (e.g. with goose)** for generating tests from natural language and compare with current workflow. Link: [Agentic Testing with Playwright CLI Skill (goose)](https://block.github.io/goose/docs/tutorials/playwright-skill/)
@@ -203,17 +231,28 @@ Core **React Query** migration is **done** — see [TODO-LIST-ARCHIVE.md](./TODO
 
 ### Bundle Analysis
 
-- [ ] Install and run `vite-bundle-visualizer`
-- [ ] Analyze bundle size
-- [ ] Identify heavy modules
-- [ ] Document findings
+- [x] Install and run `vite-bundle-visualizer` (17/11) — `devDependency` + script `npm run analyze`
+- [x] Analyze bundle size — production output: **one** JS chunk `build/assets/index-*.js` ≈ **402 kB** (+ CSS ≈ 22 kB)
+- [x] Identify heavy modules (treemap, a occhio dopo `react-dom`)
+- [x] Document findings (17/11)
+
+**Findings (`npm run analyze`, 2026-11-17):**
+
+- Un solo entry chunk: niente code splitting di route oggi; tutto (pagine + lib) nel first load.
+- `#1` peso: `react-dom` — obbligatorio; **non** si risolve con `React.lazy` sulle pagine.
+- Subito dopo (ordine a occhio, toastify ≈ helmet): `@fortawesome` · `react-toastify` · `react-helmet-async` — importati da shell/`App`, quindi nel bundle iniziale anche su Home “vuota”.
+- Altri blocchi rilevanti: `@tanstack` (query-core) · `axios` · RTK / redux-persist · `react-router`.
+- `src/` (pages + components) è **più piccolo** di `react-dom`: lazy route toglie pezzi di *app*, non il motore React.
+- Nota: rettangolo `sass` nel treemap trattato come **rumore** del visualizer (Sass non risulta import runtime nell’app); non è un target di ottimizzazione.
+- Dev note (fuori treemap, stesso filo): `ReactQueryDevtools` è importato sempre in `App.tsx` — da tenere solo in `import.meta.env.DEV` in un pass successivo (opz.).
 
 ### Code Splitting & Lazy Loading
 
-- [ ] Implement route-based code splitting
-- [ ] Lazy-load heavy components
+- [x] Implement route-based code splitting (23/11) — `React.lazy` + `Suspense`/`Loader` su Show · Episode · Person · Listing · Favorites; Home/About/Login/Register eager
+- [x] Re-run `npm run analyze` dopo lazy — entry ~390 kB (prima ~402); chunk es. ShowPage ~7 · Person ~3.6 · Episode ~3.4
+- [ ] Further cut initial bundle (FA / toastify ancora in shell — altro giorno)
+- [ ] Lazy-load heavy components (solo se restano nel first chunk dopo le route)
 - [ ] Lazy-load images (if applicable)
-- [ ] Review and optimize initial bundle size
 
 ### Performance Monitoring
 
@@ -315,6 +354,30 @@ Lint in CI, unified `main-workflow.yml`, BASE_URL job, caching, README badge, an
   - [ ] Decide approach: shared SCSS partial (e.g. `_forms.scss`), shared form component styles, or design tokens/variables for form elements
   - [ ] Consolidate and refactor form CSS to reduce duplication and improve maintainability
   - [ ] Document form style conventions for future forms
+
+---
+
+## 🎨 UI design review (consulente, non implementazione)
+
+Una schermata per volta. Figma (o screenshot) prima, codice solo quando il frame è fermo. Token già decisi: sfondo `#2E2D3F`, accento `#67AEFC`, wordmark **Grand Hotel**.
+
+- [ ] Passare le schermate principali a un consulente UI (screenshot allegato + prompt sotto)
+- [ ] Applicare in Figma solo le modifiche accettate
+- [ ] Implementare in codice solo a design fermo
+- [ ] **Layers** (lavoro + track, da leggere): [layers.jamiemill.com](https://layers.jamiemill.com) — 7 strati di product design come skill AI (`npx skills add jamiemill/layers-skills`). Decisioni in markdown, non mockup. Ne riparliamo dopo la lettura; non installare come filo parallelo finché non c’è uno schermo concreto.
+- [ ] **Lettura collegata (coda cerebro):** [Evil Martians — design system guardrails + AI](https://evilmartians.com/chronicles/ai-makes-design-system-guardrails-mandatory-this-framework-delivers-them) — utile prima/dopo consulente UI su token (`#2E2D3F`, `#67AEFC`, Grand Hotel).
+
+Prompt da riusare (versione corta, senza Layers):
+
+```text
+Sei un consulente UI, non implementi codice.
+App: Track'em All (catalogo serie TV). Token già decisi: sfondo #2E2D3F, accento #67AEFC, wordmark Grand Hotel.
+Guarda questo screenshot. Dimmi solo:
+1. i 3 problemi più gravi (gerarchia, contrasto, spacing, stati)
+2. una modifica concreta per ciascuno
+3. cosa NON cambiare
+Niente mockup nuovi, niente stack tecnologico.
+```
 
 ---
 

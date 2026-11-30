@@ -1,6 +1,6 @@
-import { useLocation, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { getUrlImages, padNumber } from '../../utils';
-import { EpisodeProps, Actor } from '../../typescript/types';
+import { Actor } from '../../typescript/types';
 import Loader from '../../components/Loader/Loader';
 import './EpisodePage.scss';
 import PersonCard from '../../components/PersonCard/PersonCard';
@@ -8,19 +8,16 @@ import PhotoList from '../../components/PhotoList/PhotoList';
 import { useQuery } from '@tanstack/react-query';
 import { Helmet } from 'react-helmet-async';
 
+
+
 export default function EpisodePage() {
-  const location = useLocation<EpisodeProps>();
-  const { id } = useParams<{ id: string }>();
-  const {
-    season_number,
-    episode_number,
-    overview,
-    air_date,
-    still_path,
-    name,
-    showId,
-    showName,
-  } = location.state;
+  const { showId, season_number, episode_number } = useParams<{ showId: string, season_number: string, episode_number: string }>();
+
+  const episodeUrl = `${
+    import.meta.env.VITE_BASE_TVSHOW_URL
+  }${showId}/season/${season_number}/episode/${episode_number}?api_key=${
+    import.meta.env.VITE_API_KEY
+  }`;
 
   const castUrl = `${
     import.meta.env.VITE_BASE_TVSHOW_URL
@@ -32,6 +29,19 @@ export default function EpisodePage() {
   }${showId}/season/${season_number}/episode/${episode_number}/images?api_key=${
     import.meta.env.VITE_API_KEY
   }`;
+
+  const {
+    data: episodeData,
+    error: episodeError,
+    isLoading: isLoadingEpisode,
+  } = useQuery({
+    queryKey: ['episode-content', showId, season_number, episode_number],
+    queryFn: async () => {
+      const res = await fetch(episodeUrl);
+      if (!res.ok) throw new Error('Failed to fetch episode content');
+      return res.json();
+    },
+  });
 
   const {
     data: castData,
@@ -63,17 +73,18 @@ export default function EpisodePage() {
     import.meta.env.VITE_WEBSITE_BASE_URL || 'https://trackem-all.netlify.app'
   ).replace(/\/$/, '');
 
-  const rawOverview = overview?.trim() ?? '';
+
+  const rawOverview = episodeData?.overview?.trim() ?? '';
   const episodeCode =
     season_number != null && episode_number != null
-      ? `S${padNumber(season_number)}E${padNumber(episode_number)}`
+      ? `S${padNumber(Number(season_number))}E${padNumber(Number(episode_number))}`
       : null;
   const metaDescription =
     rawOverview.length === 0
-      ? name && episodeCode
-        ? `${episodeCode} · ${name} on Track'em All.`
-        : name
-          ? `${name} on Track'em All.`
+      ? episodeData?.name && episodeCode
+        ? `${episodeCode} · ${episodeData?.name} on Track'em All.`
+        : episodeData?.name
+          ? `${episodeData?.name} on Track'em All.`
           : episodeCode
             ? `${episodeCode} on Track'em All.`
             : "Track TV shows with Track'em All."
@@ -81,10 +92,10 @@ export default function EpisodePage() {
         ? rawOverview
         : `${rawOverview.slice(0, 157).trimEnd()}...`;
 
-  const pageTitle = name ? `${name} | Track'em All` : "Episode | Track'em All";
-  const canonicalUrl = `${websiteBase}/episode/${id}`;
+  const pageTitle = episodeData?.name ? `${episodeData?.name} | Track'em All` : "Episode | Track'em All";
+  const canonicalUrl = `${websiteBase}/show/${showId}/season/${season_number}/episode/${episode_number}`;
   const ogImage =
-    getUrlImages('big', still_path) ||
+    getUrlImages('big', episodeData?.still_path) ||
     'https://trackem-all.netlify.app/og-image.png';
 
   return (
@@ -104,25 +115,25 @@ export default function EpisodePage() {
         <meta name='twitter:image' content={ogImage} />
         <meta
           name='twitter:image:alt'
-          content={name ? String(name) : "Track'em All"}
+          content={episodeData?.name ? String(episodeData?.name) : "Track'em All"}
         />
-        {name && (
+        {episodeData?.name && (
           <script type='application/ld+json'>
             {JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'TVEpisode',
-              name: name,
+              name: episodeData?.name,
               description: metaDescription,
               image: ogImage,
               url: canonicalUrl,
               ...(episode_number != null && { episodeNumber: episode_number }),
-              ...(air_date && { datePublished: air_date }),
+              ...(episodeData?.air_date && { datePublished: episodeData?.air_date }),
               partOfSeason: {
                 '@type': 'TVSeason',
                 ...(season_number != null && { seasonNumber: season_number }),
                 partOfSeries: {
                   '@type': 'TVSeries',
-                  name: showName,
+                  // Series name is not on the episode payload — url only (avoid episode title as series name)
                   ...(showId && { url: `${websiteBase}/show/${showId}` }),
                 },
               },
@@ -132,12 +143,14 @@ export default function EpisodePage() {
       </Helmet>
       <main id='main-content' className='page'>
         <div className='page__content-wrapper'>
-          {(castError || imagesError) && (
+          {(episodeError || castError || imagesError) && (
             <div className='loading-error' role='alert'>
-              {castError?.message ?? imagesError?.message}
+              {episodeError?.message ??
+                castError?.message ??
+                imagesError?.message}
             </div>
           )}
-          {(isLoadingCast || isLoadingImages) && (
+          {(isLoadingEpisode || isLoadingCast || isLoadingImages) && (
             <div
               className='loader'
               aria-live='polite'
@@ -148,17 +161,17 @@ export default function EpisodePage() {
               <Loader aria-hidden='true' aria-busy='true' />
             </div>
           )}
-          <h1 className='page__title'>{name}</h1>
+          <h1 className='page__title'>{episodeData?.name}</h1>
           <img
-            alt={`${name} still`}
-            src={getUrlImages('big', still_path)}
+            alt={`${episodeData?.name} still`}
+            src={getUrlImages('big', episodeData?.still_path)}
             width='100%'
           />
           <h2 className='episode_number'>
-            S{padNumber(season_number)}E{padNumber(episode_number)}
+            S{padNumber(Number(season_number))}E{padNumber(Number(episode_number))}
           </h2>
-          <h3 className='episode_airdate'>Air date: {air_date}</h3>
-          <p className='episode_overview'>{overview}</p>
+          <h3 className='episode_airdate'>Air date: {episodeData?.air_date}</h3>
+          <p className='episode_overview'>{episodeData?.overview}</p>
 
           <section aria-labelledby='cast' data-testid='section-cast'>
             <h2 id='cast'>CAST</h2>
