@@ -10,20 +10,19 @@ This document tracks all pending tasks and improvements for the Track'em All app
 
 ## 🔄 In Progress
 
-**Episode deep-link by URL** (`feat/fetch-episode-data-by-url-route`, 30/11) — core fatto; polish + PR follow-up sotto.
+*(vuoto — Episode deep-link ✓ core+polish 30/11 su `feat/fetch-episode-data-by-url-route`. **Prox:** PR + merge · opz. sitemap path episode. Altri: FA/toastify shell · Devtools solo DEV · SSR later · UI = later.)*
 
-- [x] Route `/show/:showId/season/:season_number/episode/:episode_number` (niente più `/episode/:id` + `location.state`)
-- [x] `useQuery` episode content / cast / images da TMDB con params URL
-- [x] `EpisodeCard` Link → nuovo pathname (senza `state`)
-- [x] Helmet canonical/OG su nuova URL; rimossi `console.log`
-- [x] Loading include `isLoadingEpisode`; error flag include `episodeError`
-- [x] **Prox (stesso branch / PR):**
-  1. JSON-LD `partOfSeries` — omesso `name` (era titolo episodio); resta solo `url` dello show
-  2. Alert errori: `episodeError?.message ?? castError ?? imagesError`
-  3. Smoke `tests/episode.smoke.spec.ts` — cold load diretto `/show/1396/season/1/episode/1`
-- [ ] Poi: PR + merge · aggiornare sitemap se serve path episode di esempio
+### Episode deep-link — chiuso in codice (30/11), manca solo PR
 
-*(Altri prox foundation: FA/toastify shell · Devtools solo DEV · SSR later · UI design = later.)*
+- [x] Route `/show/:showId/season/:season_number/episode/:episode_number` (niente `location.state`)
+- [x] `useQuery` content / cast / images da params URL
+- [x] `EpisodeCard` Link → nuovo pathname
+- [x] Helmet canonical/OG; no `console.log`
+- [x] Loading + `episodeError?.message` in alert
+- [x] JSON-LD `partOfSeries`: solo `url` show
+- [x] Smoke cold-link `/show/1396/season/1/episode/1`
+- [ ] PR + merge
+- [ ] (Opz.) sitemap path episode di esempio
 
 ---
 
@@ -111,7 +110,7 @@ Use this order if you want a single sequence. Details are in [TODO-ORGANIZATION.
   - [ ] BreadcrumbList schema (if applicable)
   - [ ] **Nota Rich Results / crawler (26/10):** test Google su URL prod → “niente” / shell home. Atteso: HTML iniziale = SPA senza LD; Helmet dopo JS. Validare in **Elements** post-load finché non c’è SSR.
   - [ ] (Later) **SSR/prerender** — serve per OG share + Rich Results affidabili su show/person/episode
-  - [x] Episode: fetch by URL params (30/11, branch `feat/fetch-episode-data-by-url-route`) — deep link senza `location.state`. Route: `/show/:showId/season/:season_number/episode/:episode_number`. **Apri ancora:** JSON-LD `partOfSeries.name` · `episodeError` in alert · smoke Playwright (vedi In Progress)
+  - [x] Episode: fetch by URL params (30/11, `feat/fetch-episode-data-by-url-route`) — deep link senza `location.state`. Route: `/show/:showId/season/:season_number/episode/:episode_number`. Polish ✓: LD series url-only · `episodeError` in alert · smoke cold-link. **Prox:** PR + merge
 
 ### Content & URLs
 
@@ -196,7 +195,7 @@ Firebase removal is **done** — details in [TODO-LIST-ARCHIVE.md](./TODO-LIST-A
   - [x] Favorites page (`/favorites`) — guest→login + empty + seeded list (#124, 2026-09)
   - [x] Listing page (`/list/...`) — popular + Load more 20→40 (#126, 2026-09-07)
   - [x] Episode page — nav show→Pilot + shell + S01E01/air/overview + cast/photos (#127, 2026-09-07)
-- [ ] **Episode smoke vs nuova route (30/11):** `tests/episode.smoke.spec.ts` — allineare al deep-link `/show/:showId/season/.../episode/...` (non cercare “show all episodes” dopo un goto già sull’episode). Vedi In Progress.
+- [x] **Episode smoke cold-link (30/11):** `tests/episode.smoke.spec.ts` → `/show/1396/season/1/episode/1` (shell + Pilot + cast/photos)
 - [x] Bump `@playwright/test` **1.65** (#134, 23/11) — fix CI Ubuntu 26.04 (`ubuntu-latest`)
 - [ ] Verify Playwright HTML report upload in CI
 - [ ] Improve test reliability and error messages
