@@ -133,7 +133,7 @@ export default function EpisodePage() {
                 ...(season_number != null && { seasonNumber: season_number }),
                 partOfSeries: {
                   '@type': 'TVSeries',
-                  name: episodeData?.showName,
+                  name: episodeData?.name,
                   ...(showId && { url: `${websiteBase}/show/${showId}` }),
                 },
               },
@@ -143,12 +143,12 @@ export default function EpisodePage() {
       </Helmet>
       <main id='main-content' className='page'>
         <div className='page__content-wrapper'>
-          {(castError || imagesError) && (
+          {(episodeError || castError || imagesError) && (
             <div className='loading-error' role='alert'>
               {castError?.message ?? imagesError?.message}
             </div>
           )}
-          {(isLoadingCast || isLoadingImages) && (
+          {(isLoadingEpisode || isLoadingCast || isLoadingImages) && (
             <div
               className='loader'
               aria-live='polite'

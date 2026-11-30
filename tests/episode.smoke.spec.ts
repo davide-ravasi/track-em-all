@@ -4,7 +4,7 @@ test.describe('episode page', () => {
   test('should show the episode page and its main components', async ({
     page,
   }) => {
-    await page.goto('/show/1396');
+    await page.goto('/show/1396/season/1/episode/1');
     const button = page.getByRole('button', { name: /show all the episodes/i });
     await expect(button).toBeVisible();
 
