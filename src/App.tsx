@@ -15,7 +15,6 @@ import Register from './components/Register/Register';
 import Login from './components/Login/Login';
 
 import { AuthProvider } from './contexts/AuthContext';
-import { ToastContainer } from 'react-toastify';
 
 import './App.scss';
 import PrivateRoute from './components/PrivateRoute/PrivateRoute';
@@ -28,6 +27,7 @@ const EpisodePage = React.lazy(() => import('./pages/EpisodePage/EpisodePage'));
 const FavoritesPage = React.lazy(() => import('./pages/FavoritesPage/FavoritesPage'));
 const PersonPage = React.lazy(() => import('./pages/PersonPage/PersonPage'));
 const ListingPage = React.lazy(() => import('./pages/ListingPage/ListingPage'));
+const ToastHost = React.lazy(() => import('./components/ToastHost/ToastHost'));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -80,7 +80,9 @@ function App() {
               <Footer />
             </AuthProvider>
           </Router>
-          <ToastContainer />
+          <Suspense fallback={null}>
+            <ToastHost />
+          </Suspense>
         </div>
         <ReactQueryDevtools initialIsOpen={false} />
       </QueryClientProvider>
