@@ -1,18 +1,25 @@
 import { useCallback } from 'react';
-import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
 
 export function useToast() {
   const notifySuccess = useCallback((message: string, options = {}) => {
-    toast.success(message, options);
+    void import('react-toastify/dist/ReactToastify.css');
+    void import('react-toastify').then(({ toast }) => {
+      toast.success(message, options);
+    });
   }, []);
 
   const notifyInfo = useCallback((message: string, options = {}) => {
-    toast.info(message, options);
+    void import('react-toastify/dist/ReactToastify.css');
+    void import('react-toastify').then(({ toast }) => {
+      toast.info(message, options);
+    });
   }, []);
 
   const notifyError = useCallback((message: string, options = {}) => {
-    toast.error(message, options);
+    void import('react-toastify/dist/ReactToastify.css');
+    void import('react-toastify').then(({ toast }) => {
+      toast.error(message, options);
+    });
   }, []);
 
   return { notifySuccess, notifyInfo, notifyError };

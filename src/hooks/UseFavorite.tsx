@@ -16,7 +16,6 @@ import {
   maxFavoritesValidation,
 } from '../utils/favoriteValidation';
 import { RootState } from '../typescript/types';
-import { toast } from 'react-toastify';
 import axios from 'axios';
 import { useMutation } from '@tanstack/react-query';
 
@@ -84,13 +83,15 @@ export function useFavorite() {
       setLoadingFavorite: React.Dispatch<React.SetStateAction<boolean>>;
     }
   ) => {
-    toast.error(
+    void import('react-toastify').then(({ toast }) => {
+      toast.error(
       typeof error === 'string'
         ? error
         : error instanceof Error
           ? error.message
           : 'Favorite request failed'
-    );
+      );
+    });
     variables.setLoadingFavorite(false);
   };
 
@@ -160,7 +161,9 @@ export function useFavorite() {
     }
 
     if (!maxFavoritesValidation(favorites)) {
-      toast.error(FAVORITE_VALIDATION_MESSAGES.maxFavoritesReached);
+      void import('react-toastify').then(({ toast }) => {
+        toast.error(FAVORITE_VALIDATION_MESSAGES.maxFavoritesReached);
+      });
       setLoadingFavorite(false);
       return;
     }
