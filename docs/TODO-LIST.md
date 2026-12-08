@@ -2,7 +2,7 @@
 
 This document tracks all pending tasks and improvements for the Track'em All application.
 
-**Last Updated:** 2026-11-30
+**Last Updated:** 2026-12-08
 
 **How to organize:** See **[TODO-ORGANIZATION.md](./TODO-ORGANIZATION.md)** for suggested phases, quick wins, batching by theme, and “what’s next” ideas.
 
@@ -10,19 +10,16 @@ This document tracks all pending tasks and improvements for the Track'em All app
 
 ## 🔄 In Progress
 
-*(vuoto — Episode deep-link ✓ core+polish 30/11 su `feat/fetch-episode-data-by-url-route`. **Prox:** PR + merge · opz. sitemap path episode. Altri: FA/toastify shell · Devtools solo DEV · SSR later · UI = later.)*
+**Toastify out of sync shell** — PR aperta **[#136](https://github.com/davide-ravasi/track-em-all/pull/136)** (`feat/lazy-load-toast`, 07/12). Non mergiare subito: ripasso diff + poi `npm run analyze`.
 
-### Episode deep-link — chiuso in codice (30/11), manca solo PR
+- [x] `ToastHost` + `React.lazy` / `Suspense` in `App` (niente `ToastContainer` statico)
+- [x] `useToast` / `useFavorite`: `import('react-toastify')` dinamico
+- [x] CSS toastify via `ToastHost` (+ dynamic in `useToast`)
+- [ ] **Prox sessione:** rileggere diff #136 (imparare) → merge
+- [ ] **Poi:** `npm run analyze` e confrontare entry vs baseline ~390 kB (chunk toast atteso)
+- [ ] Nota già nota: `ToastHost` montato subito in `App` → chunk toast arriva presto; “solo al primo toast” = altro pezzo
 
-- [x] Route `/show/:showId/season/:season_number/episode/:episode_number` (niente `location.state`)
-- [x] `useQuery` content / cast / images da params URL
-- [x] `EpisodeCard` Link → nuovo pathname
-- [x] Helmet canonical/OG; no `console.log`
-- [x] Loading + `episodeError?.message` in alert
-- [x] JSON-LD `partOfSeries`: solo `url` show
-- [x] Smoke cold-link `/show/1396/season/1/episode/1`
-- [ ] PR + merge
-- [ ] (Opz.) sitemap path episode di esempio
+*(Altri prox: FA on-demand · Devtools solo `import.meta.env.DEV` · sitemap path episode · SSR later · UI = later.)*
 
 ---
 
@@ -45,10 +42,10 @@ Use this order if you want a single sequence. Details are in [TODO-ORGANIZATION.
 | **1**    | **Security**                 | ~~HTTP hardening, server env, JWT expiry~~ ✓ ([archive](./TODO-LIST-ARCHIVE.md)). **Next:** favorites hardening → response minimization → logging / `npm audit`. | |
 | **2**    | **Firebase**                 | Done (removed). Follow-ups: see **Security → Cleanup** and [archive](./TODO-LIST-ARCHIVE.md). | —                                                                                                                  |
 | **3**    | **DevEx / CI**               | Core tooling + CI unified (see [archive](./TODO-LIST-ARCHIVE.md)). Optional: `prettier --check` in CI, lint-staged. | Build on Netlify.                                                                                                  |
-| **4**    | **Testing**                  | Smoke ok su più pagine. Episode smoke cold-link ✓ (stesso branch). | Playwright bumped **1.65** (#134) per Ubuntu 26.04. |
-| **5**    | **Performance**              | ~~Visualizer~~ ✓ · ~~route lazy~~ ✓ (23/11). **Next:** tagliare peso shell (FA / toastify) se serve. | Entry ~390 kB + chunk per pagina. |
+| **4**    | **Testing**                  | Smoke ok (Episode cold-link ✓ #135). | Playwright **1.65** (#134) per Ubuntu 26.04. |
+| **5**    | **Performance**              | ~~Visualizer~~ ✓ · ~~route lazy~~ ✓ · **toastify lazy** PR **#136** (aperta). **Prox:** ripasso diff → merge → `npm run analyze`. Poi FA shell / Devtools DEV. | Entry ~390 kB post-route-lazy; misurare di nuovo dopo #136. |
 | **6**    | **PWA polish**               | Maskable icons, optional update/offline/install prompts                | Improves install experience; not blocking.                                                                         |
-| **7**    | **SEO**                      | ~~Helmet + JSON-LD~~ ✓ · ~~robots/sitemap~~ ✓ · ~~Episode deep-link fetch~~ ✓ core+polish (30/11). **Prox:** PR + merge · sitemap path. **Later:** SSR/prerender. | |
+| **7**    | **SEO**                      | ~~Helmet + JSON-LD~~ ✓ · ~~robots/sitemap~~ ✓ · ~~Episode deep-link~~ ✓ **#135**. **Prox opz.:** sitemap path episode. **Later:** SSR/prerender. | |
 | **8**    | **Routing / deps**           | React Router v6 evaluation, then dependency upgrades                   | Plan as a dedicated change; do after security and testing.                                                         |
 | **9**    | **Polish / later**           | Reusable loader/error, headless kit, form CSS, README · **+ UI design review** (sezione sotto) | When foundation is solid; improves maintainability.                                                                |
 | **—**    | **Cursor Skills**            | Add project **Skills** (`SKILL.md`) for repeatable agent workflows   | Same steps every time (tests, CI, deploy); complements `.cursor/rules`. See **Developer Experience → Cursor Skills**. |
@@ -248,10 +245,14 @@ Core **React Query** migration is **done** — see [TODO-LIST-ARCHIVE.md](./TODO
 ### Code Splitting & Lazy Loading
 
 - [x] Implement route-based code splitting (23/11) — `React.lazy` + `Suspense`/`Loader` su Show · Episode · Person · Listing · Favorites; Home/About/Login/Register eager
-- [x] Re-run `npm run analyze` dopo lazy — entry ~390 kB (prima ~402); chunk es. ShowPage ~7 · Person ~3.6 · Episode ~3.4
-- [ ] Further cut initial bundle (FA / toastify ancora in shell — altro giorno)
+- [x] Re-run `npm run analyze` dopo lazy routes — entry ~390 kB (prima ~402); chunk es. ShowPage ~7 · Person ~3.6 · Episode ~3.4
+- [x] Toastify: lazy `ToastHost` + dynamic `import()` in hooks — codice in **#136** (07/12, PR aperta; merge + analyze pending)
+- [ ] **Re-run `npm run analyze` dopo merge #136** — documentare entry + chunk toast vs baseline ~390 kB
+- [ ] Further cut initial bundle (FA ancora in shell / Header — altro giorno)
+- [ ] (Opz.) Toast davvero on-demand: montare `ToastHost` solo al primo `toast.*` (oggi chunk parte subito perché host è in `App`)
 - [ ] Lazy-load heavy components (solo se restano nel first chunk dopo le route)
 - [ ] Lazy-load images (if applicable)
+- [ ] (Opz.) `ReactQueryDevtools` solo se `import.meta.env.DEV`
 
 ### Performance Monitoring
 
