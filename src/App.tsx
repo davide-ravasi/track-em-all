@@ -19,7 +19,6 @@ import { AuthProvider } from './contexts/AuthContext';
 import './App.scss';
 import PrivateRoute from './components/PrivateRoute/PrivateRoute';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import Loader from './components/Loader/Loader';
 
 const ShowPage = React.lazy(() => import('./pages/ShowPage/ShowPage'));
@@ -28,6 +27,8 @@ const FavoritesPage = React.lazy(() => import('./pages/FavoritesPage/FavoritesPa
 const PersonPage = React.lazy(() => import('./pages/PersonPage/PersonPage'));
 const ListingPage = React.lazy(() => import('./pages/ListingPage/ListingPage'));
 const ToastHost = React.lazy(() => import('./components/ToastHost/ToastHost'));
+
+const ReactQueryDevtools = import.meta.env.DEV ? React.lazy(() => import('@tanstack/react-query-devtools').then(({ ReactQueryDevtools }) => ({ default: ReactQueryDevtools }))) : () => null;
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -84,7 +85,7 @@ function App() {
             <ToastHost />
           </Suspense>
         </div>
-        <ReactQueryDevtools initialIsOpen={false} />
+        {import.meta.env.DEV && <Suspense fallback={null}><ReactQueryDevtools initialIsOpen={false} /></Suspense>}
       </QueryClientProvider>
     </HelmetProvider>
   );
